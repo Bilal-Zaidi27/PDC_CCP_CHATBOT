@@ -37,7 +37,11 @@ RSA = ("RSA is an asymmetric encryption algorithm. The public key encrypts a mes
 @pytest.fixture(scope="session")
 def client():
     from app.main import app
+    from app.rag import store
 
+    # The first load after installing can take over a minute, so finish it here
+    # instead of letting it use up the time limit of the first upload test.
+    store.embed(["warm up"])
     with TestClient(app) as c:
         yield c
 

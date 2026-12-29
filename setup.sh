@@ -12,14 +12,14 @@ command -v npm >/dev/null || { echo "Install Node.js 22 or newer first: https://
 command -v python3 >/dev/null || { echo "Install Python 3 first: https://www.python.org"; exit 1; }
 
 echo "1/4 Python packages (several minutes the first time)"
-if [ ! -x backend/.venv/bin/python ]; then
-  # PyTorch for Intel Macs needs Python 3.12, so uv fetches that version
-  # without changing the Python already installed on this Mac.
-  mkdir -p .runtime
-  [ -x .runtime/uv/bin/uv ] || { python3 -m venv .runtime/uv && .runtime/uv/bin/pip install -q uv; }
-  .runtime/uv/bin/uv venv --seed --python 3.12 backend/.venv
-fi
-backend/.venv/bin/python -m pip install -q --disable-pip-version-check -r backend/requirements.txt
+# PyTorch for Intel Macs needs Python 3.12, so uv fetches that version
+# without changing the Python already installed on this Mac.
+UV=.runtime/uv/bin/uv
+mkdir -p .runtime
+[ -x "$UV" ] || { python3 -m venv .runtime/uv && .runtime/uv/bin/pip install -q --disable-pip-version-check uv; }
+[ -x backend/.venv/bin/python ] || "$UV" venv --seed --python 3.12 backend/.venv
+# Only ready-made packages: building from source would need extra compilers.
+"$UV" pip install --python backend/.venv/bin/python --only-binary :all: -r backend/requirements.txt
 
 echo "2/4 Frontend packages"
 (cd frontend && npm install --silent)
