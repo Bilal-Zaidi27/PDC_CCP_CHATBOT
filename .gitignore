@@ -1,0 +1,31 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Local runtime: Ollama program, logs, model caches
+.runtime/
+*.log
+
+# App data: uploaded documents, vectors, chat history
+backend/data/
+
+# Private documents. Only the starter PDF is shared.
+knowledge_base/*
+!knowledge_base/README.md
+!knowledge_base/Information_Security_Notes.pdf
+
+# System and editors
+.DS_Store
+.vscode/
+.idea/
