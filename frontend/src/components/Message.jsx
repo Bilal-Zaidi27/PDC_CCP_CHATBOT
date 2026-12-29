@@ -1,11 +1,11 @@
 import { memo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { AlertTriangle, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, Globe, ShieldCheck } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import Sources from './Sources'
 
-function Thinking() {
+function Thinking({ general }) {
   return (
     <div className="flex items-center gap-3 py-1 text-sm text-slate-300" role="status">
       <span className="flex gap-1.5">
@@ -18,7 +18,7 @@ function Thinking() {
           />
         ))}
       </span>
-      Reading your documents and writing an answer
+      {general ? 'Writing an answer' : 'Reading your documents and writing an answer'}
     </div>
   )
 }
@@ -65,7 +65,12 @@ function Message({ message }) {
         <ShieldCheck size={19} />
       </span>
       <div className="glass min-w-0 flex-1 rounded-2xl rounded-tl-md px-4 py-3.5 sm:px-5">
-        {message.pending && !message.content && <Thinking />}
+        {message.general && (
+          <p className="mb-3 inline-flex items-center gap-2 rounded-lg border border-blue-300/25 bg-blue-400/10 px-2.5 py-1 text-xs text-blue-100">
+            <Globe size={13} className="shrink-0" /> General AI knowledge, not from your documents. It may contain mistakes.
+          </p>
+        )}
+        {message.pending && !message.content && <Thinking general={message.general} />}
         {message.content && (
           <div className="answer text-[15px] leading-relaxed break-words">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: link, img: () => null }}>

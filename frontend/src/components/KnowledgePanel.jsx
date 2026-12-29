@@ -86,7 +86,7 @@ export default function KnowledgePanel({ documents, onChange, onClose }) {
         <div className="mb-4 flex items-start justify-between">
           <div>
             <h2 className="text-lg font-semibold text-white">Knowledge Base</h2>
-            <p className="text-sm text-slate-300">Answers come only from these documents.</p>
+            <p className="text-sm text-slate-300">The chatbot checks these documents first.</p>
           </div>
           <button autoFocus onClick={onClose} aria-label="Close knowledge base" className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10">
             <X size={20} />

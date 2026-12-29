@@ -2,7 +2,7 @@
 
 An Information Security chatbot that answers from your own PDF documents using Retrieval-Augmented Generation (RAG). It runs entirely on your computer with a free local AI model, and shows the document, page and passage behind each answer.
 
-If the documents do not contain the answer, it says so:
+Documents always come first. If they do not contain the answer, the app answers from the AI model's general knowledge and labels it as general AI knowledge that may contain mistakes. Turn off **Answer topics outside my documents** in Settings for strict RAG, and it replies instead:
 
 > I could not find sufficient information about this topic in the uploaded knowledge documents.
 
@@ -16,12 +16,17 @@ If the documents do not contain the answer, it says so:
 | --- | --- |
 | ![Dashboard](docs/screenshots/dashboard.jpg) | ![Knowledge base panel](docs/screenshots/knowledge-base.jpg) |
 
+| Question outside the documents |
+| --- |
+| ![Labelled general answer](docs/screenshots/general-answer.jpg) |
+
 ## Features
 
 - Chat with streamed answers, follow-up questions, saved history, New Chat, Clear Chat and Stop
 - Upload several PDFs at once, with processing status, duplicate detection and delete
 - Expandable citations with document name, page number and the exact passage
 - Dashboard with documents, chunks, questions asked, AI model and knowledge base status
+- Labelled general answers for other topics, with a switch for documents-only mode
 - Settings for the AI model, passages per answer and minimum match
 - Responsive glassmorphism interface
 - A 12-page starter PDF of security notes, so you can ask questions straight away
@@ -63,7 +68,7 @@ flowchart LR
 6. **Generate.** The model receives those chunks and the question, with instructions to use only the chunks.
 7. **Cite.** The sources shown are the retrieved chunks themselves. A citation number that does not match a real chunk is removed.
 
-If step 5 finds nothing, the app returns the "not found" message without calling the model.
+If step 5 finds nothing, or the model reports that the chunks do not answer the question, RAG has no answer to give. The app then gives a labelled general answer without sources. In documents-only mode it returns the "not found" message.
 
 ## Architecture
 
@@ -155,8 +160,9 @@ The tests use real PDF extraction, embeddings and ChromaDB with a temporary data
 
 ## Limitations
 
-- Without a supported GPU the model runs on the processor. On a 2017 Intel MacBook Pro, an answer takes about 30 to 60 seconds.
+- Without a supported GPU the model runs on the processor. On a 2017 Intel MacBook Pro, an answer takes about 30 to 75 seconds.
 - A small local model can still misread a passage. Check the sources.
+- General answers have no sources and can be wrong. Use documents-only mode when accuracy matters most.
 - Scanned PDFs are rejected because there is no OCR. Diagrams and images are not read.
 - The app is made for one person on one computer. It has no login, so do not expose it to the internet.
 - The embedding model works best with English.

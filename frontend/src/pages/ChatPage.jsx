@@ -26,8 +26,8 @@ function Welcome({ onSend, documents, onKnowledge }) {
         What would you like to learn about security?
       </h2>
       <p className="mt-4 max-w-xl leading-relaxed text-slate-300">
-        Welcome to SecureMind AI. Ask a question and get an answer from your own documents, with the
-        page it came from.{' '}
+        Welcome to SecureMind AI. Security answers come from your own documents, with the page they
+        came from. You can ask about other topics too.{' '}
         <button onClick={onKnowledge} className="text-violet-300 underline underline-offset-4 hover:text-violet-200">
           {ready ? `${ready} ${ready === 1 ? 'document' : 'documents'} ready` : 'Upload a PDF to begin'}
         </button>

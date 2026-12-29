@@ -26,7 +26,7 @@ export default function ChatInput({ busy, onSend, onStop }) {
         maxLength={2000}
         value={text}
         aria-label="Your question"
-        placeholder="Ask about information security"
+        placeholder="Ask about security, or any topic"
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {

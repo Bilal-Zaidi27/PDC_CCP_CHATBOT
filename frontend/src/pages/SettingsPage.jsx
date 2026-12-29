@@ -75,6 +75,17 @@ export default function SettingsPage({ stats, onChange }) {
                 className="w-full accent-violet-500"
                 onChange={(e) => set('min_similarity', Number(e.target.value))} />
             </Field>
+            <label className="flex items-start gap-4">
+              <span className="flex-1">
+                <span className="text-sm font-medium text-white">Answer topics outside my documents</span>
+                <span className="mt-1 block text-sm text-slate-300">
+                  Uses the AI model's general knowledge and labels the answer. Turn this off to answer only from
+                  your documents.
+                </span>
+              </span>
+              <input type="checkbox" checked={form.general_answers} className="mt-1 size-5 accent-violet-500"
+                onChange={(e) => set('general_answers', e.target.checked)} />
+            </label>
           </>
         )}
         <div className="flex items-center gap-4">

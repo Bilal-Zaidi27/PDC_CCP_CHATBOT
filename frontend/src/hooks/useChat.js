@@ -57,10 +57,11 @@ export function useChat(onSaved) {
           conversationId,
           (event) => {
             if (event.type === 'start' && active()) setConversationId(event.conversation_id)
+            if (event.type === 'general') patch(() => ({ general: true }))
             if (event.type === 'token') patch((m) => ({ content: m.content + event.text }))
             if (event.type === 'done') {
               finished = true
-              patch(() => ({ content: event.answer, sources: event.sources, pending: false }))
+              patch(() => ({ content: event.answer, sources: event.sources, general: event.general, pending: false }))
             }
             if (event.type === 'error') {
               finished = true

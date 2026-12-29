@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = 150
     top_k: int = 3
     min_similarity: float = 0.35
+    general_answers: bool = True
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     max_upload_mb: int = 25

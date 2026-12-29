@@ -85,10 +85,36 @@ def test_retrieval_finds_the_right_page(client, notes, fake_llm):
     assert done["sources"][0]["page"] == 2
 
 
-def test_off_topic_question_never_reaches_the_model(client, notes, fake_llm):
+def test_documents_only_mode_never_asks_the_model_to_guess(client, notes, fake_llm):
+    client.put("/api/settings", json={"general_answers": False})
     done = ask(client, "What is the best recipe for chocolate cake?")[-1]
     assert (done["answer"], done["sources"]) == (FALLBACK_MESSAGE, [])
     assert fake_llm == []
+    client.put("/api/settings", json={"general_answers": True})
+
+
+def test_other_topics_get_a_labelled_general_answer(client, notes, fake_llm):
+    events = ask(client, "What is the best recipe for chocolate cake?")
+    assert events[1]["type"] == "general"
+    assert (events[-1]["general"], events[-1]["sources"]) == (True, [])
+    assert "[" not in events[-1]["answer"]
+    assert "encrypted tunnel" not in str(fake_llm)
+    saved = client.get(f"/api/conversations/{events[0]['conversation_id']}").json()["messages"]
+    assert saved[1]["general"] is True
+
+
+def test_general_answer_when_passages_do_not_help(client, notes, monkeypatch):
+    replies = iter([FALLBACK_MESSAGE, "In 1996 a project began."])
+
+    async def stream(messages):
+        for word in next(replies).split(" "):
+            yield word + " "
+
+    monkeypatch.setattr(llm, "stream", stream)
+    events = ask(client, "Who invented the VPN?")
+    shown = "".join(e["text"] for e in events if e["type"] == "token")
+    assert shown.strip() == events[-1]["answer"] == "In 1996 a project began."
+    assert events[-1]["general"] is True and events[-1]["sources"] == []
 
 
 def test_question_during_processing_asks_the_user_to_wait(client, fake_llm):

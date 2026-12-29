@@ -58,7 +58,7 @@ async def _stream_ollama(messages: list[dict]) -> AsyncIterator[str]:
     model = current_model()
     body = {
         "model": model, "messages": messages, "stream": True, "keep_alive": "30m",
-        "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 500},
+        "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 800},
     }
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         async with client.stream("POST", f"{settings.ollama_base_url}/api/chat", json=body) as r:

@@ -19,7 +19,8 @@ CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
     role TEXT NOT NULL, content TEXT NOT NULL,
-    sources TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL
+    sources TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL,
+    general INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
@@ -45,6 +46,10 @@ def init_db() -> None:
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
     with connect() as db:
         db.executescript(SCHEMA)
+        # Databases from the first version do not have this column yet.
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(messages)")}
+        if "general" not in columns:
+            db.execute("ALTER TABLE messages ADD COLUMN general INTEGER NOT NULL DEFAULT 0")
 
 
 # --- key/value preferences and counters ---
@@ -107,13 +112,18 @@ def list_conversations() -> list[dict]:
 def get_messages(conversation_id: str) -> list[dict]:
     with connect() as db:
         rows = db.execute(
-            "SELECT role, content, sources, created_at FROM messages "
+            "SELECT role, content, sources, general, created_at FROM messages "
             "WHERE conversation_id = ? ORDER BY id", (conversation_id,)
         ).fetchall()
-    return [{**dict(r), "sources": json.loads(r["sources"])} for r in rows]
+    return [
+        {**dict(r), "sources": json.loads(r["sources"]), "general": bool(r["general"])}
+        for r in rows
+    ]
 
 
-def save_exchange(conversation_id: str, question: str, answer: str, sources: list) -> None:
+def save_exchange(
+    conversation_id: str, question: str, answer: str, sources: list, general: bool = False
+) -> None:
     title = question if len(question) <= 60 else question[:57] + "..."
     with connect() as db:
         db.execute(
@@ -122,11 +132,11 @@ def save_exchange(conversation_id: str, question: str, answer: str, sources: lis
             (conversation_id, title, now()),
         )
         db.executemany(
-            "INSERT INTO messages (conversation_id, role, content, sources, created_at) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO messages (conversation_id, role, content, sources, general, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
             [
-                (conversation_id, "user", question, "[]", now()),
-                (conversation_id, "assistant", answer, json.dumps(sources), now()),
+                (conversation_id, "user", question, "[]", 0, now()),
+                (conversation_id, "assistant", answer, json.dumps(sources), int(general), now()),
             ],
         )
         # Kept as a counter so clearing a chat does not lower the dashboard total.
