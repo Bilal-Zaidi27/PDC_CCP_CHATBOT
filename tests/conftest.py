@@ -10,6 +10,7 @@ os.environ.update(
     DATA_DIR=str(_tmp / "data"),
     KNOWLEDGE_BASE_DIR=str(_tmp / "kb"),
     LLM_PROVIDER="ollama",
+    OLLAMA_BASE_URL="http://127.0.0.1:9",  # nothing listens here
     OLLAMA_MODEL="test-model",
     MIN_SIMILARITY="0.35",
 )

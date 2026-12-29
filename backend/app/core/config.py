@@ -19,7 +19,8 @@ class Settings(BaseSettings):
 
     llm_provider: str = "ollama"
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "llama3.2:3b"
+    ollama_model: str = "qwen2.5:1.5b"
+    ollama_general_model: str = "llama3.2:3b"
     llm_api_key: str = ""
     llm_api_base_url: str = ""
     llm_api_model: str = ""

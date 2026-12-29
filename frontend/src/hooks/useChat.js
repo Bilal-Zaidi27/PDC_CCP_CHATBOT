@@ -57,7 +57,8 @@ export function useChat(onSaved) {
           conversationId,
           (event) => {
             if (event.type === 'start' && active()) setConversationId(event.conversation_id)
-            if (event.type === 'general') patch(() => ({ general: true }))
+            if (event.type === 'sources') patch(() => ({ sources: event.sources }))
+            if (event.type === 'general') patch(() => ({ general: true, sources: [] }))
             if (event.type === 'token') patch((m) => ({ content: m.content + event.text }))
             if (event.type === 'done') {
               finished = true
@@ -65,7 +66,7 @@ export function useChat(onSaved) {
             }
             if (event.type === 'error') {
               finished = true
-              patch(() => ({ error: event.message, pending: false }))
+              patch(() => ({ error: event.message, sources: [], pending: false }))
             }
           },
           current.signal,

@@ -41,7 +41,7 @@ Documents always come first. If they do not contain the answer, the app answers 
 | Embeddings | Sentence Transformers, `all-MiniLM-L6-v2` |
 | Vector database | ChromaDB |
 | Chat history | SQLite |
-| AI model | Ollama with `llama3.2:3b`, or any OpenAI-compatible API |
+| AI model | Ollama with `qwen2.5:1.5b` for documents and `llama3.2:3b` for other topics, or any OpenAI-compatible API |
 
 ## How RAG works here
 
@@ -64,7 +64,7 @@ flowchart LR
 2. **Chunk.** Each page is split into pieces of up to 900 characters. Neighbouring pieces overlap by up to 150 characters, so a sentence cut at a boundary is not lost.
 3. **Embed.** Sentence Transformers turns each chunk into 384 numbers that represent its meaning. Similar meanings give similar numbers.
 4. **Store.** ChromaDB saves the numbers with the text, document name and page.
-5. **Retrieve.** The question is embedded in the same way. ChromaDB returns up to 3 of the closest chunks. Matches below 35% similarity are ignored.
+5. **Retrieve.** The question is embedded in the same way. ChromaDB returns up to 3 of the closest chunks. Matches below 35% similarity, or much weaker than the best match, are ignored.
 6. **Generate.** The model receives those chunks and the question, with instructions to use only the chunks.
 7. **Cite.** The sources shown are the retrieved chunks themselves. A citation number that does not match a real chunk is removed.
 
@@ -97,13 +97,13 @@ securemind-ai/
 
 ## Install on macOS
 
-You need [Node.js](https://nodejs.org) 22 or newer, [Python 3](https://www.python.org) and about 6 GB of free disk space.
+You need [Node.js](https://nodejs.org) 22 or newer, [Python 3](https://www.python.org) and about 7 GB of free disk space.
 
 ```bash
 ./setup.sh
 ```
 
-The script installs the Python and frontend packages and downloads the AI model.
+The script installs the Python and frontend packages and downloads the AI models.
 
 **Ollama:** on macOS 14 or newer, first install it from [ollama.com/download](https://ollama.com/download) and open it once. Current Ollama releases do not support macOS 12 and 13, so there the script downloads version 0.11.11 into the project's `.runtime` folder and verifies its checksum.
 
@@ -148,7 +148,7 @@ Defaults work without any configuration. To change them, copy `backend/.env.exam
 
 To use an API instead of Ollama, set `LLM_PROVIDER=openai`, `LLM_API_KEY`, `LLM_API_BASE_URL` and `LLM_API_MODEL`. The question, recent messages and retrieved passages are then sent to that provider. Git ignores `.env`, so keys are not committed.
 
-For faster but weaker answers, run `ollama pull qwen2.5:1.5b` and choose it in **Settings**.
+You can choose other installed Ollama models in **Settings**. Two models are used because a small one reads passages about twice as fast, while a larger one knows more facts.
 
 ## Tests
 
@@ -160,7 +160,7 @@ The tests use real PDF extraction, embeddings and ChromaDB with a temporary data
 
 ## Limitations
 
-- Without a supported GPU the model runs on the processor. On a 2017 Intel MacBook Pro, an answer takes about 30 to 75 seconds.
+- Without a supported GPU the models run on the processor. On a 2017 Intel MacBook Pro, answers start within about 10 seconds and take 10 to 45 seconds to finish.
 - A small local model can still misread a passage. Check the sources.
 - General answers have no sources and can be wrong. Use documents-only mode when accuracy matters most.
 - Scanned PDFs are rejected because there is no OCR. Diagrams and images are not read.

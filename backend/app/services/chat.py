@@ -14,6 +14,7 @@ from app.services import llm
 def preferences() -> dict:
     return {
         "model": llm.current_model(),
+        "general_model": llm.current_model(general=True),
         "top_k": db.kv_get("top_k", settings.top_k),
         "min_similarity": db.kv_get("min_similarity", settings.min_similarity),
         "general_answers": db.kv_get("general_answers", settings.general_answers),
@@ -25,7 +26,7 @@ def event(kind: str, **data) -> str:
 
 
 async def answer(question: str, conversation_id: str | None) -> AsyncIterator[str]:
-    """Yield one JSON object per line: start, token..., then done or error.
+    """Yield one JSON object per line: start, sources, token..., then done or error.
 
     Documents always come first. If they do not cover the question, the answer comes
     from the model's general knowledge and is marked "general". When general answers
@@ -45,6 +46,8 @@ async def answer(question: str, conversation_id: str | None) -> AsyncIterator[st
         if not hits and any(d["status"] == "processing" for d in db.list_documents()):
             raise llm.LLMError("Your documents are still being processed. Try again in a moment.")
         if hits:
+            # Search takes milliseconds, so the sources appear before the answer.
+            yield event("sources", sources=prompt.source_list(hits))
             held = ""  # Tokens wait here while the answer may still be the fallback.
             async for token in llm.stream(prompt.build_messages(question, hits, history)):
                 text += token
@@ -57,7 +60,9 @@ async def answer(question: str, conversation_id: str | None) -> AsyncIterator[st
             if prefs["general_answers"]:
                 general = True
                 yield event("general")
-                async for token in llm.stream(prompt.build_general_messages(question, history)):
+                async for token in llm.stream(
+                    prompt.build_general_messages(question, history), general=True
+                ):
                     text += token
                     yield event("token", text=token)
             else:

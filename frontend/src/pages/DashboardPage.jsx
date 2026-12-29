@@ -38,7 +38,8 @@ export default function DashboardPage({ stats, documents, onKnowledge }) {
           <p className={`mt-1 text-sm ${stats?.llm.ready ? 'text-emerald-300' : 'text-amber-300'}`}>
             {stats?.llm.detail}
           </p>
-          <p className="mt-3 text-sm text-slate-300">Embeddings: {stats?.embedding_model ?? '–'}</p>
+          <p className="mt-3 text-sm text-slate-300">Other topics: {stats?.llm.general_model ?? '–'}</p>
+          <p className="mt-1 text-sm text-slate-300">Embeddings: {stats?.embedding_model ?? '–'}</p>
         </div>
         <div className="glass rounded-2xl p-5">
           <h2 className="flex items-center gap-2 text-sm text-slate-300">

@@ -13,7 +13,7 @@ from app.services import llm
 def fake_llm(monkeypatch):
     prompts = []
 
-    async def stream(messages):
+    async def stream(messages, general=False):
         prompts.append(messages)
         for token in ["A VPN makes ", "a tunnel [1]", " [8]."]:
             yield token
@@ -61,7 +61,7 @@ def test_answer_has_real_sources_and_is_saved(client, notes, fake_llm):
     before = client.get("/api/stats").json()["questions"]
     events = ask(client, "How does a VPN work?")
     done = events[-1]
-    assert [e["type"] for e in events] == ["start", "token", "token", "token", "done"]
+    assert [e["type"] for e in events] == ["start", "sources", "token", "token", "token", "done"]
     assert done["answer"] == "A VPN makes a tunnel [1] ."
     source = done["sources"][0]
     assert (source["document"], source["page"], source["cited"]) == ("notes.pdf", 1, True)
@@ -106,7 +106,7 @@ def test_other_topics_get_a_labelled_general_answer(client, notes, fake_llm):
 def test_general_answer_when_passages_do_not_help(client, notes, monkeypatch):
     replies = iter([FALLBACK_MESSAGE, "In 1996 a project began."])
 
-    async def stream(messages):
+    async def stream(messages, general=False):
         for word in next(replies).split(" "):
             yield word + " "
 

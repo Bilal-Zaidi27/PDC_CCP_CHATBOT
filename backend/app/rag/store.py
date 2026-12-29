@@ -7,7 +7,7 @@ from chromadb.config import Settings as ChromaSettings
 
 from app.core.config import settings
 
-RELATIVE_CUTOFF = 0.5
+RELATIVE_CUTOFF = 0.7
 _lock = threading.Lock()
 
 

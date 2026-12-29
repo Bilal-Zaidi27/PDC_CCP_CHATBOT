@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import Sources from './Sources'
 
-function Thinking({ general }) {
+function Thinking({ general, found }) {
   return (
     <div className="flex items-center gap-3 py-1 text-sm text-slate-300" role="status">
       <span className="flex gap-1.5">
@@ -18,7 +18,11 @@ function Thinking({ general }) {
           />
         ))}
       </span>
-      {general ? 'Writing an answer' : 'Reading your documents and writing an answer'}
+      {general
+        ? 'Writing an answer'
+        : found
+          ? `Found ${found} ${found === 1 ? 'passage' : 'passages'}. Reading and writing an answer`
+          : 'Searching your documents'}
     </div>
   )
 }
@@ -43,14 +47,16 @@ function Message({ message }) {
   }
 
   // Turn "[1]" into a link, which is drawn as a button that opens source 1.
-  const text = message.content.replace(/\[(\d+)\](?!\()/g, '[$1](#source-$1)')
+  const text = message.content
+    .replace(/\n(?=\[\d+\])/g, '\n\n') // Lines that begin with a citation stay separate.
+    .replace(/\[(\d+)\](?!\()/g, '[$1](#source-$1)')
   const link = ({ href, children }) => {
     if (!href?.startsWith('#source-')) return <span>{children}</span>
     const number = Number(href.slice(8))
     return (
       <button
         onClick={() => toggle(number)}
-        disabled={message.pending}
+        disabled={!message.sources?.length}
         aria-label={`Show source ${number}`}
         className="mx-0.5 inline-grid size-[1.15rem] place-items-center rounded-md bg-violet-500/40 align-text-top text-[11px] font-semibold text-violet-100 hover:bg-violet-500"
       >
@@ -70,7 +76,7 @@ function Message({ message }) {
             <Globe size={13} className="shrink-0" /> General AI knowledge, not from your documents. It may contain mistakes.
           </p>
         )}
-        {message.pending && !message.content && <Thinking general={message.general} />}
+        {message.pending && !message.content && <Thinking general={message.general} found={message.sources?.length} />}
         {message.content && (
           <div className="answer text-[15px] leading-relaxed break-words">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: link, img: () => null }}>

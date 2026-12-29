@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-MODEL="${OLLAMA_MODEL:-llama3.2:3b}"
+MODELS="qwen2.5:1.5b llama3.2:3b"
 # The last Ollama release line that supports macOS 12 and 13.
 OLD_MACOS_OLLAMA="v0.11.11"
 
@@ -40,10 +40,10 @@ if ! command -v ollama >/dev/null && [ ! -x .runtime/ollama/ollama ]; then
   rm .runtime/ollama-darwin.tgz
 fi
 
-echo "4/4 AI model $MODEL (about 2 GB the first time)"
+echo "4/4 AI models (about 3 GB the first time)"
 source ./scripts/ollama.sh
 start_ollama
-"$OLLAMA" pull "$MODEL"
+for model in $MODELS; do "$OLLAMA" pull "$model"; done
 stop_ollama
 
 echo

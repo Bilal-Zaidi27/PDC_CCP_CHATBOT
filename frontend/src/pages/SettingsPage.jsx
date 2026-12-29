@@ -26,7 +26,7 @@ export default function SettingsPage({ stats, onChange }) {
   const save = async (e) => {
     e.preventDefault()
     try {
-      const { model, ...rest } = form
+      const { model, general_model, ...rest } = form
       setForm(await api.saveSettings(local ? form : rest))
       setNotice('Settings saved.')
       onChange()
@@ -36,28 +36,30 @@ export default function SettingsPage({ stats, onChange }) {
   }
 
   const local = stats?.llm.provider !== 'openai'
-  const models = [...new Set([form?.model, ...(stats?.llm.models ?? [])])].filter(Boolean)
 
   return (
     <div className="mx-auto w-full max-w-2xl overflow-y-auto px-2 py-4 sm:px-4">
       <form onSubmit={save} className="glass space-y-7 rounded-2xl p-6">
         {form && (
           <>
-            <Field
-              id="model"
-              label="AI model"
-              hint={local ? 'Models installed in Ollama. Larger models answer better but more slowly.' : 'Set by LLM_API_MODEL in backend/.env.'}
-            >
-              <select
-                id="model"
-                value={form.model}
-                disabled={!local}
-                onChange={(e) => set('model', e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-slate-900/80 px-3 py-2.5 text-sm text-white disabled:opacity-60"
-              >
-                {models.map((model) => <option key={model}>{model}</option>)}
-              </select>
-            </Field>
+            {[
+              ['model', 'AI model for your documents', 'A small model reads your documents quickly.'],
+              ['general_model', 'AI model for other topics', 'A larger model knows more facts but writes more slowly.'],
+            ].map(([key, label, hint]) => (
+              <Field key={key} id={key} label={label} hint={local ? hint : 'Set by LLM_API_MODEL in backend/.env.'}>
+                <select
+                  id={key}
+                  value={form[key]}
+                  disabled={!local}
+                  onChange={(e) => set(key, e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-slate-900/80 px-3 py-2.5 text-sm text-white disabled:opacity-60"
+                >
+                  {[...new Set([form[key], ...(stats?.llm.models ?? [])])].map((model) => (
+                    <option key={model}>{model}</option>
+                  ))}
+                </select>
+              </Field>
+            ))}
             <Field
               id="top_k"
               label={`Passages per answer: ${form.top_k}`}
